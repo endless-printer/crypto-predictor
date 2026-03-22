@@ -1,0 +1,10 @@
+{
+  "n_trades": 54,
+  "win_rate": 1.0,
+  "initial_bankroll": 1000.0,
+  "final_bankroll": 14007046306.34,
+  "total_pnl": 14007045306.34,
+  "roi_pct": 1400704530.63,
+  "max_drawdown_pct": 0.0,
+  "sharpe": 999.0
+}

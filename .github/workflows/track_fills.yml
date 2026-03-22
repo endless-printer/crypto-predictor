@@ -1,0 +1,53 @@
+name: Track Maker Fill Rates
+
+on:
+  # Run every 3 days at 10:00 UTC
+  schedule:
+    - cron: "0 10 */3 * *"
+
+  # Allow manual trigger from the Actions UI (useful for on-demand checks)
+  workflow_dispatch:
+    inputs:
+      days_back:
+        description: "Days of history to analyse"
+        required: false
+        default: "30"
+
+jobs:
+  track-fills:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write   # needed to commit fill_rate_history.csv back to repo
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests pandas tabulate
+
+      - name: Run fill rate tracker
+        env:
+          # Store your 0x wallet address in repo Settings → Secrets → Actions
+          # No signing key needed — only used for public read queries
+          POLY_WALLET_ADDRESS: ${{ secrets.POLY_WALLET_ADDRESS }}
+          DAYS_BACK: ${{ github.event.inputs.days_back || '30' }}
+          # Update MAKER_REBATE_RATE if Polymarket introduces a rebate programme
+          MAKER_REBATE_RATE: "0.0"
+        run: python scripts/track_maker_fills.py --days $DAYS_BACK
+
+      # Commit the updated fill_rate_history.csv back to the repo so the
+      # trend chart accumulates across runs
+      - name: Commit updated history
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add results/fill_rate_history.csv
+          git diff --cached --quiet || git commit -m "chore: update maker fill rate history [skip ci]"
+          git push

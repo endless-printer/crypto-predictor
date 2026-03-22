@@ -1,0 +1,16 @@
+# XRP 5-Minute Momentum Analysis — 2-Minute Signal Window
+# Usage: python scripts/run_analysis_2m.py --config configs/xrp_2m.yaml
+
+asset:
+  name: "xrp"
+  display_name: "XRP"
+
+data:
+  symbol: "XRPUSDT"
+  interval: "5m"
+  historical_days: 90
+
+analysis:
+  thresholds: [0.0006, 0.001, 0.0015, 0.002, 0.003, 0.005, 0.007]
+  min_samples: 50
+  confidence_level: 0.95

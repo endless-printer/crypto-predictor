@@ -1,0 +1,56 @@
+# BNB 5-Minute Live Trader — 2-Minute Signal Window
+# Usage: python scripts/run_live.py --config configs/bnb_live_2m.yaml
+#
+# asset.name: "bnb_2m" → logs to logs/trades_bnb_2m.csv
+# signal_window_seconds: 120 — observes first 2 min instead of 1
+# Safe to run in parallel with bnb.yaml
+
+asset:
+  name: "bnb_2m"
+  display_name: "BNB (2m)"
+
+data:
+  symbol: "BNBUSDT"
+  interval: "5m"
+  binance_base_url: "https://api.binance.com"
+  historical_days: 90
+
+chainlink:
+  # BNB/USD aggregator on Polygon mainnet
+  # VERIFY at: https://docs.chain.link/data-feeds/price-feeds/addresses?network=polygon
+  feed_address: "0x82a6c4AF830caa6c97bb504425f6A66165C2c26e"
+  polygon_rpc: "https://polygon-bor-rpc.publicnode.com"
+  poll_interval_seconds: 5
+
+polymarket:
+  gamma_api_url:  "https://gamma-api.polymarket.com"
+  clob_api_url:   "https://clob.polymarket.com"
+  clob_ws_url:    "wss://ws-subscriptions-clob.polymarket.com/ws/market"
+  chain_id: 137
+  market_keyword: "BNB"
+  market_tags: ["crypto", "bnb"]
+  slug_prefix: "bnb-updown-5m"
+
+analysis:
+  first_minute_seconds: 120
+  thresholds: [0.5, 1.0, 2.0, 3.0, 5.0, 7.5, 10.0, 15.0, 20.0]
+  min_samples: 50
+  confidence_level: 0.95
+
+backtest:
+  test_split: 0.30
+  assumed_yes_price: 60
+  assumed_no_price: 40
+  initial_bankroll: 1000.0
+  max_kelly_fraction: 0.25
+  fee_rate: 0.05
+
+trading:
+  platform: "polymarket"
+  min_accuracy_threshold: 0.76
+  min_edge: 0.03
+  bankroll_mode: "fixed"
+  bankroll: 100.0
+  max_kelly_fraction: 0.20
+  dry_run: true
+  signal_window_seconds: 120

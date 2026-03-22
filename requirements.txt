@@ -1,0 +1,18 @@
+aiohttp>=3.9.0
+pandas>=2.1.0
+numpy>=1.26.0
+requests>=2.31.0
+websockets>=12.0
+pyyaml>=6.0
+python-dotenv>=1.0.0
+colorama>=0.4.6
+tabulate>=0.9.0
+matplotlib>=3.8.0
+scipy>=1.11.0
+
+# Polymarket CLOB client (official)
+py-clob-client>=0.17.0
+
+# Ethereum / Polygon / Chainlink
+web3>=6.15.0
+eth-account>=0.11.0

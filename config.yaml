@@ -1,0 +1,84 @@
+# BTC Predictor Configuration
+# Asset-specific configs for other assets live in configs/{asset}.yaml
+# Run with: python scripts/run_live.py --config configs/eth.yaml
+
+# ── Asset identity ─────────────────────────────────────────────────────
+asset:
+  name: "btc"            # used for output paths: data/btc/, results/btc/, logs/trades_btc.csv
+  display_name: "BTC"
+
+# ── Data ──────────────────────────────────────────────────────────────
+data:
+  symbol: "BTCUSDT"
+  interval: "5m"
+  binance_base_url: "https://api.binance.com"
+  historical_days: 90     # ~25,920 five-minute candles
+
+# ── Chainlink (Polygon mainnet) ────────────────────────────────────────
+# Polymarket uses Chainlink BTC/USD on Polygon for market resolution.
+# This is the price we monitor live — NOT Binance.
+chainlink:
+  # BTC/USD aggregator on Polygon mainnet
+  feed_address: "0xc907E116054Ad103354f2D350FD2514433D57F6f"
+  # Public Polygon RPC (no API key needed for polling)
+  polygon_rpc: "https://polygon-bor-rpc.publicnode.com"
+  # How often to poll the Chainlink feed (seconds) during the signal window
+  poll_interval_seconds: 5
+
+# ── Polymarket ────────────────────────────────────────────────────────
+polymarket:
+  gamma_api_url:  "https://gamma-api.polymarket.com"
+  clob_api_url:   "https://clob.polymarket.com"
+  clob_ws_url:    "wss://ws-subscriptions-clob.polymarket.com/ws/market"
+  # Chain ID: 137 = Polygon mainnet
+  chain_id: 137
+  # Market search keyword (used to find active BTC 5-min markets)
+  market_keyword: "BTC"
+  # Tags that identify a 5-minute BTC Up/Down market
+  market_tags: ["crypto", "btc", "bitcoin"]
+  # Polymarket event slug prefix for this asset's 5-min series.
+  # Verify by inspecting the URL of an active market on Polymarket.
+  slug_prefix: "btc-updown-5m"
+
+# ── Analysis ──────────────────────────────────────────────────────────
+analysis:
+  first_minute_seconds: 60
+  thresholds: [10, 25, 50, 75, 100, 150, 200, 250, 300]
+  min_samples: 50
+  confidence_level: 0.95
+
+# ── Backtesting ───────────────────────────────────────────────────────
+backtest:
+  test_split: 0.30
+  # Simulated Polymarket Yes/No prices in cents (0–100)
+  assumed_yes_price: 60
+  assumed_no_price: 40
+  initial_bankroll: 1000.0
+  max_kelly_fraction: 0.25
+  # Polymarket fee on winnings (~2% maker, ~5–7% taker — we model 5%)
+  fee_rate: 0.05
+
+# ── Live Trading ──────────────────────────────────────────────────────
+trading:
+  platform: "polymarket"
+  # Minimum predicted accuracy to consider a trade
+  # 0.76 = floor for $50 net move (~76.7%); allows $50, $100, $200 signals
+  min_accuracy_threshold: 0.76
+  # Minimum fractional edge before placing a trade
+  min_edge: 0.03
+  # Bankroll management mode:
+  #   "fixed"        — use the hardcoded value below; never updates
+  #   "compounding"  — starts at the hardcoded value and grows/shrinks with each trade result
+  #   "live_balance" — reads your Polymarket USDC balance each candle (requires live mode)
+  bankroll_mode: "fixed"
+  # Starting bankroll in USDC
+  #   - In "fixed" / "compounding" mode: this exact amount is used
+  #   - In "live_balance" mode: used as a fallback if the balance read fails
+  #   - Set to null to fall back to wallet balance (live) or $100 (dry run)
+  bankroll: 100.0
+  # Cap Kelly fraction (half-Kelly by default in code)
+  max_kelly_fraction: 0.20
+  # DRY RUN — set to false only when ready to trade real USDC
+  dry_run: true
+  # Seconds into the candle after which we stop looking for a signal
+  signal_window_seconds: 60

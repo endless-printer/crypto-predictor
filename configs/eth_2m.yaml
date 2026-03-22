@@ -1,0 +1,16 @@
+# ETH 5-Minute Momentum Analysis — 2-Minute Signal Window
+# Usage: python scripts/run_analysis_2m.py --config configs/eth_2m.yaml
+
+asset:
+  name: "eth"
+  display_name: "ETH"
+
+data:
+  symbol: "ETHUSDT"
+  interval: "5m"
+  historical_days: 90
+
+analysis:
+  thresholds: [0.5, 1.0, 2.0, 3.5, 5.0, 7.5, 10.0]
+  min_samples: 50
+  confidence_level: 0.95

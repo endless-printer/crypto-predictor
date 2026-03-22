@@ -1,0 +1,16 @@
+# DOGE 5-Minute Momentum Analysis — 2-Minute Signal Window
+# Usage: python scripts/run_analysis_2m.py --config configs/doge_2m.yaml
+
+asset:
+  name: "doge"
+  display_name: "DOGE"
+
+data:
+  symbol: "DOGEUSDT"
+  interval: "5m"
+  historical_days: 90
+
+analysis:
+  thresholds: [0.00005, 0.0001, 0.00015, 0.0002, 0.0003, 0.0004, 0.0005]
+  min_samples: 50
+  confidence_level: 0.95

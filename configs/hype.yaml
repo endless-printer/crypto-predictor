@@ -1,0 +1,61 @@
+# HYPE (Hyperliquid) 5-Minute Trader Configuration
+# Usage: python scripts/run_live.py --config configs/hype.yaml
+#
+# BEFORE USING THIS CONFIG:
+# 1. Confirm HYPE/USD Chainlink feed address on Polygon:
+#    https://docs.chain.link/data-feeds/price-feeds/addresses?network=polygon
+# 2. Confirm Polymarket slug format by inspecting an active HYPE 5-min market URL
+# 3. Confirm Bybit has HYPEUSDT with sufficient history (launched Nov 2024)
+
+asset:
+  name: "hype"
+  display_name: "HYPE"
+
+data:
+  symbol: "HYPEUSDT"
+  interval: "5m"
+  binance_base_url: "https://api.binance.com"
+  historical_days: 90   # May need to reduce if Bybit history is shorter than 90 days
+
+chainlink:
+  # HYPE/USD aggregator on Polygon mainnet — VERIFY before use
+  # Check: https://docs.chain.link/data-feeds/price-feeds/addresses?network=polygon
+  feed_address: "0x2b25BC41D55de29F3A2e163F8Eebf63966B25b57"
+  polygon_rpc: "https://polygon-bor-rpc.publicnode.com"
+  poll_interval_seconds: 5
+
+polymarket:
+  gamma_api_url:  "https://gamma-api.polymarket.com"
+  clob_api_url:   "https://clob.polymarket.com"
+  clob_ws_url:    "wss://ws-subscriptions-clob.polymarket.com/ws/market"
+  chain_id: 137
+  market_keyword: "HYPE"
+  market_tags: ["crypto", "hype", "hyperliquid"]
+  # VERIFY: confirm slug format by inspecting an active HYPE 5-min market URL on Polymarket
+  slug_prefix: "hype-updown-5m"
+
+analysis:
+  first_minute_seconds: 60
+  # HYPE first-minute move distribution (90-day empirical):
+  #   median=$0.018  p75=$0.039  p90=$0.072  p95=$0.102  p99=$0.184
+  thresholds: [0.018, 0.04, 0.07, 0.10, 0.13, 0.18]
+  min_samples: 50
+  confidence_level: 0.95
+
+backtest:
+  test_split: 0.30
+  assumed_yes_price: 60
+  assumed_no_price: 40
+  initial_bankroll: 1000.0
+  max_kelly_fraction: 0.25
+  fee_rate: 0.05
+
+trading:
+  platform: "polymarket"
+  min_accuracy_threshold: 0.55
+  min_edge: 0.03
+  bankroll_mode: "fixed"
+  bankroll: 100.0
+  max_kelly_fraction: 0.20
+  dry_run: true
+  signal_window_seconds: 60

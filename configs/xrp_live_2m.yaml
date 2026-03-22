@@ -1,0 +1,56 @@
+# XRP 5-Minute Live Trader — 2-Minute Signal Window
+# Usage: python scripts/run_live.py --config configs/xrp_live_2m.yaml
+#
+# asset.name: "xrp_2m" → logs to logs/trades_xrp_2m.csv
+# signal_window_seconds: 120 — observes first 2 min instead of 1
+# Safe to run in parallel with xrp.yaml
+
+asset:
+  name: "xrp_2m"
+  display_name: "XRP (2m)"
+
+data:
+  symbol: "XRPUSDT"
+  interval: "5m"
+  binance_base_url: "https://api.binance.com"
+  historical_days: 90
+
+chainlink:
+  # XRP/USD aggregator on Polygon mainnet
+  # VERIFY at: https://docs.chain.link/data-feeds/price-feeds/addresses?network=polygon
+  feed_address: "0x785ba89291f676b5386652eB12b30cF361020694"
+  polygon_rpc: "https://polygon-bor-rpc.publicnode.com"
+  poll_interval_seconds: 5
+
+polymarket:
+  gamma_api_url:  "https://gamma-api.polymarket.com"
+  clob_api_url:   "https://clob.polymarket.com"
+  clob_ws_url:    "wss://ws-subscriptions-clob.polymarket.com/ws/market"
+  chain_id: 137
+  market_keyword: "XRP"
+  market_tags: ["crypto", "xrp", "ripple"]
+  slug_prefix: "xrp-updown-5m"
+
+analysis:
+  first_minute_seconds: 120
+  thresholds: [0.0006, 0.001, 0.0015, 0.002, 0.003, 0.005, 0.007]
+  min_samples: 50
+  confidence_level: 0.95
+
+backtest:
+  test_split: 0.30
+  assumed_yes_price: 60
+  assumed_no_price: 40
+  initial_bankroll: 1000.0
+  max_kelly_fraction: 0.25
+  fee_rate: 0.05
+
+trading:
+  platform: "polymarket"
+  min_accuracy_threshold: 0.76
+  min_edge: 0.03
+  bankroll_mode: "fixed"
+  bankroll: 100.0
+  max_kelly_fraction: 0.20
+  dry_run: true
+  signal_window_seconds: 120

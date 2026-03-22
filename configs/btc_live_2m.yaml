@@ -1,0 +1,58 @@
+# BTC 5-Minute Live Trader — 2-Minute Signal Window
+# Usage: python scripts/run_live.py --config configs/btc_live_2m.yaml
+#
+# Identical to btc.yaml except:
+#   - signal_window_seconds: 120  (observes first 2 min instead of 1)
+#   - asset.name: "btc_2m"        (logs to logs/trades_btc_2m.csv, separate from 1m bot)
+#
+# Safe to run in parallel with btc.yaml — both bots trade the same BTC 5m
+# Polymarket markets but use separate bankrolls and separate trade logs.
+
+asset:
+  name: "btc_2m"
+  display_name: "BTC (2m)"
+
+data:
+  symbol: "BTCUSDT"
+  interval: "5m"
+  binance_base_url: "https://api.binance.com"
+  historical_days: 90
+
+chainlink:
+  # BTC/USD aggregator on Polygon mainnet — CONFIRMED (used in production)
+  feed_address: "0xc907E116054Ad103354f2D350FD2514433D57F6f"
+  polygon_rpc: "https://polygon-bor-rpc.publicnode.com"
+  poll_interval_seconds: 5
+
+polymarket:
+  gamma_api_url:  "https://gamma-api.polymarket.com"
+  clob_api_url:   "https://clob.polymarket.com"
+  clob_ws_url:    "wss://ws-subscriptions-clob.polymarket.com/ws/market"
+  chain_id: 137
+  market_keyword: "BTC"
+  market_tags: ["crypto", "btc", "bitcoin"]
+  slug_prefix: "btc-updown-5m"
+
+analysis:
+  first_minute_seconds: 120
+  thresholds: [10, 25, 50, 75, 100, 150, 200, 250, 300]
+  min_samples: 50
+  confidence_level: 0.95
+
+backtest:
+  test_split: 0.30
+  assumed_yes_price: 60
+  assumed_no_price: 40
+  initial_bankroll: 1000.0
+  max_kelly_fraction: 0.25
+  fee_rate: 0.05
+
+trading:
+  platform: "polymarket"
+  min_accuracy_threshold: 0.76
+  min_edge: 0.03
+  bankroll_mode: "fixed"
+  bankroll: 100.0
+  max_kelly_fraction: 0.20
+  dry_run: true
+  signal_window_seconds: 120

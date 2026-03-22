@@ -1,0 +1,29 @@
+# Credentials
+.env
+
+# Personal session logs
+mind/
+
+# Claude Code settings
+.claude/
+
+# Raw data files (large binaries)
+data/
+
+# Trade logs (private trading history)
+logs/
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS files
+.DS_Store
+Thumbs.db
